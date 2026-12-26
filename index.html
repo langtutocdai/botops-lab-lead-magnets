@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EA Offline? Process DOWN: MetaTrader 5 — 10-Point Check | BotOps Lab</title>
+<meta name="description" content="A free 10-point, read-only checklist for when your MetaTrader 5 EA goes offline on a VPS and the log says Process DOWN: MetaTrader 5.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#1a1d21;background:#f6f7f9}
+main,footer{max-width:42rem;margin:0 auto;padding:1rem}
+h1{font-size:1.6rem;line-height:1.25;margin:1.2rem 0 .6rem}
+p.lead{margin:0 0 1rem;color:#444}
+.btn{display:block;text-align:center;background:#0b5fff;color:#fff;font-weight:700;text-decoration:none;padding:.9rem 1rem;border-radius:.5rem;margin:1rem 0}
+.btn:focus,a:focus{outline:3px solid #ffb300;outline-offset:2px}
+ol{padding-left:0;list-style:none;counter-reset:n}
+li{counter-increment:n;background:#fff;border:1px solid #dde1e6;border-radius:.5rem;padding:.7rem .8rem .7rem 2.8rem;margin:.6rem 0;position:relative}
+li::before{content:counter(n);position:absolute;left:.7rem;top:.7rem;width:1.7rem;height:1.7rem;border-radius:50%;background:#1a1d21;color:#fff;font-weight:700;text-align:center;line-height:1.7rem;font-size:.95rem}
+code{background:#eceff3;padding:.1em .35em;border-radius:.25rem;font-size:.9em;word-break:break-word}
+.note{background:#fff8e1;border-left:4px solid #ffb300;padding:.7rem .9rem;margin:1.2rem 0}
+footer{font-size:.9rem;color:#444;border-top:1px solid #dde1e6;margin-top:1.5rem}
+a{color:#0b5fff}
+@media (min-width:40rem){h1{font-size:2rem}}
+@media print{
+body{background:#fff;font-size:11pt;color:#000}
+.btn{display:none}
+li{break-inside:avoid;border-color:#999}
+li::before{background:#000;color:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+a{color:#000;text-decoration:none}
+}
+</style>
+</head>
+<body>
+<main>
+<h1>EA Offline? Process DOWN: MetaTrader 5 — 10-Point Check</h1>
+<p class="lead">When your EA stops and the log says <code>Process DOWN: MetaTrader 5</code>, check in this order. Read-only first; change things last.</p>
+
+<a class="btn" href="lead-magnet-watchdog.zip" download>Download lead-magnet-watchdog.zip (free, ~20 KB)</a>
+
+<ol>
+<li><strong>Terminal process.</strong> <code>Get-Process terminal64 -ErrorAction SilentlyContinue</code> — running? If not, note the time it vanished.</li>
+<li><strong>VPS session / logon.</strong> Is anyone logged on (<code>quser</code>)? A disconnected or logged-off session can stop a GUI terminal. Confirm auto-logon or a persistent session.</li>
+<li><strong>Task Scheduler.</strong> Is the start/watchdog task Enabled, "Run only when user is logged on" set correctly, and Last Run Result <code>0x0</code>?</li>
+<li><strong>Network.</strong> <code>Test-NetConnection &lt;broker-host&gt; -Port &lt;port&gt;</code> and a DNS lookup. Packet loss or DNS failure looks like "EA offline" too.</li>
+<li><strong>Broker connection.</strong> Bottom-right of MT5: bars or "No connection"? Wrong server, expired password, or a broker maintenance window?</li>
+<li><strong>Logs.</strong> MT5 <code>Experts</code> and <code>Journal</code> tabs (and <code>MQL5\Logs</code>). Look for the last line before the stop: crash, "authorization failed", "AutoTrading disabled".</li>
+<li><strong>AutoTrading and EA flags.</strong> Global AutoTrading button on, EA "Allow Algo Trading" ticked, EA still attached to the chart (smiley face, not a frown).</li>
+<li><strong>Resources.</strong> Free disk (<code>Get-PSDrive C</code>), RAM and CPU. A full disk or memory pressure kills terminals quietly.</li>
+<li><strong>Windows events.</strong> Event Viewer → Application/System around the stop time: forced update reboot, <code>Application Error</code>, power or Hyper-V host events.</li>
+<li><strong>Alerts.</strong> Do you hear about it in under 5 minutes? Add a watchdog that checks the process and sends a Telegram alert. Test it with <code>-DryRun</code> first, then enable it.</li>
+</ol>
+
+<div class="note"><strong>The zip contains:</strong> a process watchdog (PowerShell) plus Telegram alert (Python), a VPS hardening checklist and a sample trades CSV. Telegram token and chat id are empty in <code>config.json</code> — fill in your own. Run <code>-DryRun</code> first.</div>
+
+<a class="btn" href="lead-magnet-watchdog.zip" download>Download lead-magnet-watchdog.zip</a>
+
+<p>More ops checklists like this: subscribe to <strong>BotOps Lab</strong> on YouTube (@BotOpsLab).</p>
+<p><a href="TODO_LINK">BotOps Lab on YouTube</a></p>
+</main>
+<footer>
+<p><strong>Not investment advice. Demo first.</strong> This is an infrastructure checklist only. It does not guarantee uptime or profit. Test on a demo account before using anything on a live account.</p>
+<p>No tracking, no analytics, no cookies.</p>
+</footer>
+</body>
+</html>
